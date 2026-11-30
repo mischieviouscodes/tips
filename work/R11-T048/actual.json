@@ -1,0 +1,13 @@
+{
+  "commit_ids": {
+    "A": "3086efd1ecb87c885e640eb36fff3fcd29061a45",
+    "B": "c5f77246451ad91118cec40e1a59237be7238c8c",
+    "C": "45d0597e03ad35545ba68f774846c532ebe5441d"
+  },
+  "current_branch": "topic",
+  "main_commit": "45d0597e03ad35545ba68f774846c532ebe5441d",
+  "notes.txt": "alpha\nbeta\n",
+  "operation_output": "Rebasing (1/1)\ndropping c5f77246451ad91118cec40e1a59237be7238c8c B -- patch contents already upstream\nSuccessfully rebased and updated refs/heads/topic.",
+  "todo.txt": "one\n",
+  "topic_commit": "45d0597e03ad35545ba68f774846c532ebe5441d"
+}
