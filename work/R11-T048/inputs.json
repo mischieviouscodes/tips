@@ -1,6 +1,11 @@
 {
   "author_email": "student@example.invalid",
   "author_name": "Course Student",
+  "commit_branches": {
+    "A": "main",
+    "B": "topic",
+    "C": "main"
+  },
   "commits": [
     {
       "content": "alpha\n",

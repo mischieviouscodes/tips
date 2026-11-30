@@ -23,6 +23,7 @@ INPUTS = {
         {"name": "B", "file": "notes.txt", "append": "beta\n"},
         {"name": "C", "file": "todo.txt", "content": "one\n"},
     ],
+    "commit_branches": {"A": "main", "B": "topic", "C": "main"},
     "topic_branch": "topic",
     "guide": "README.md, section: Change a branch base",
 }
@@ -30,7 +31,9 @@ INPUTS = {
 EXPECTED = {
     "current_branch": "topic",
     "main_points_to": "C",
-    "topic_points_to": "C",
+    "topic_parent": "C",
+    "topic_commit": "rewritten B",
+    "topic_is_rewritten": True,
     "notes.txt": "alpha\nbeta\n",
     "todo.txt": "one\n",
 }
@@ -97,12 +100,14 @@ def main():
         run_git(repo, "add", "notes.txt")
         run_git(repo, "commit", "--quiet", "-m", "A")
         commit_a = run_git(repo, "rev-parse", "HEAD").stdout.strip()
+        run_git(repo, "branch", "topic")
+        run_git(repo, "switch", "--quiet", "topic")
 
         with (repo / "notes.txt").open("a") as notes:
             notes.write("beta\n")
         run_git(repo, "commit", "--quiet", "-am", "B")
         commit_b = run_git(repo, "rev-parse", "HEAD").stdout.strip()
-        run_git(repo, "branch", "topic")
+        run_git(repo, "switch", "--quiet", "main")
 
         (repo / "todo.txt").write_text("one\n")
         run_git(repo, "add", "todo.txt")
@@ -127,6 +132,9 @@ def main():
             "current_branch": run_git(repo, "branch", "--show-current").stdout.strip(),
             "main_commit": run_git(repo, "rev-parse", "main").stdout.strip(),
             "topic_commit": run_git(repo, "rev-parse", "topic").stdout.strip(),
+            "topic_parent": run_git(repo, "rev-parse", "topic^").stdout.strip(),
+            "topic_is_rewritten": run_git(repo, "rev-parse", "topic").stdout.strip()
+            != commit_b,
             "commit_ids": {"A": commit_a, "B": commit_b, "C": commit_c},
             "notes.txt": (repo / "notes.txt").read_text(),
             "todo.txt": (repo / "todo.txt").read_text(),
@@ -139,7 +147,7 @@ def main():
                 "expected": {
                     **EXPECTED,
                     "main_commit": commit_c,
-                    "topic_commit": commit_c,
+                    "topic_parent": commit_c,
                 },
                 "actual": actual,
             },
@@ -147,12 +155,13 @@ def main():
 
         assert actual["current_branch"] == EXPECTED["current_branch"]
         assert actual["main_commit"] == commit_c
-        assert actual["topic_commit"] == commit_c
+        assert actual["topic_parent"] == commit_c
+        assert actual["topic_is_rewritten"] is EXPECTED["topic_is_rewritten"]
         assert actual["notes.txt"] == EXPECTED["notes.txt"]
         assert actual["todo.txt"] == EXPECTED["todo.txt"]
 
     assert not temporary_repo.exists(), "Temporary repository was not cleaned up"
-    print("PASS: README command rebased topic onto C; repository state matched expectations.")
+    print("PASS: README command replayed B onto C; repository state matched expectations.")
 
 
 if __name__ == "__main__":
